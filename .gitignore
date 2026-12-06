@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+config/**/secrets.json
+*.sqlite
+*.sqlite-*
+.DS_Store
+.pnpm-store/
+.ok
+.pnpm-store/
+.ok

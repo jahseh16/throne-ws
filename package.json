@@ -1,0 +1,19 @@
+{
+  "name": "throne-of-whispers",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Minecraft Bedrock co-op conquest & psychological horror: add-on + bridge + voice web client.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r exec rm -rf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

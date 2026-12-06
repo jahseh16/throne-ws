@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Throne of Whispers RP",
+    "description": "Resource pack: throne:vassal model, animations and skins",
+    "uuid": "a07fec36-58ff-448e-aee3-8532ce128fdf",
+    "version": [0, 2, 4],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "bc6803d1-50c8-4842-aa0d-7daed6d197cd",
+      "version": [0, 2, 4]
+    }
+  ]
+}

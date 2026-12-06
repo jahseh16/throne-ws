@@ -1,0 +1,31 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.throne_vassal.look": {
+      "loop": true,
+      "bones": {
+        "head": { "rotation": ["query.target_x_rotation", "query.target_y_rotation", 0] }
+      }
+    },
+    "animation.throne_vassal.walk": {
+      "loop": true,
+      "bones": {
+        "rightArm": { "rotation": ["math.cos(query.modified_distance_moved * 38.17) * 60 * query.modified_move_speed", 0, 0] },
+        "leftArm": { "rotation": ["math.cos(query.modified_distance_moved * 38.17 + 180) * 60 * query.modified_move_speed", 0, 0] },
+        "rightLeg": { "rotation": ["math.cos(query.modified_distance_moved * 38.17 + 180) * 70 * query.modified_move_speed", 0, 0] },
+        "leftLeg": { "rotation": ["math.cos(query.modified_distance_moved * 38.17) * 70 * query.modified_move_speed", 0, 0] }
+      }
+    },
+    "animation.throne_vassal.kneel": {
+      "loop": true,
+      "bones": {
+        "body": { "position": [0, -6, 0], "rotation": [12, 0, 0] },
+        "head": { "position": [0, -6, 0], "rotation": [35, 0, 0] },
+        "rightArm": { "position": [0, -6, 0], "rotation": [25, 0, 0] },
+        "leftArm": { "position": [0, -6, 0], "rotation": [25, 0, 0] },
+        "rightLeg": { "position": [0, -6, 0], "rotation": [-90, 0, 0] },
+        "leftLeg": { "position": [0, -6, 0], "rotation": [-90, 0, 0] }
+      }
+    }
+  }
+}

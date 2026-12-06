@@ -1,0 +1,137 @@
+name: throne
+
+# Isolated stack on a private network (throne-net). Nothing else on the host is touched.
+#   - Minecraft Bedrock is published directly on the host: 19132/udp (+ 19132/tcp), default NetherNet transport.
+#   - The bridge is published on 127.0.0.1:${BRIDGE_HOST_PORT:-3101} only (3001 is taken by another
+#     service on this host); host Nginx proxies HTTPS/WSS to it.
+#   - The add-on reaches the bridge over the private network: http://bridge:3001
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # One-shot, runs before BDS: enables the behavior pack for the world and turns on the "Beta APIs"
+  # experiment (required by @minecraft/server-net / server-admin). See tools/bds-init.py.
+  # Pack id/version must match packages/addon/pack/behavior_pack/manifest.json.
+  bds-init:
+    image: python:3.12-alpine
+    restart: "no"
+    environment:
+      LEVEL: "${BDS_LEVEL_NAME:-throne}"
+      PACK_ID: "d6c8c2c4-e777-43be-be74-e57147807b31"
+      PACK_VERSION: "[0,2,4]"
+      RESOURCE_PACK_ID: "a07fec36-58ff-448e-aee3-8532ce128fdf"
+    command: ["python", "/tools/bds-init.py"]
+    volumes:
+      - bds-data:/data
+      - ./tools:/tools:ro
+    networks:
+      - throne-net
+
+  bds:
+    image: itzg/minecraft-bedrock-server:latest
+    container_name: throne-bds
+    restart: unless-stopped
+    init: true
+    stdin_open: true
+    tty: true
+    environment:
+      EULA: "TRUE"
+      VERSION: "LATEST"
+      SERVER_NAME: "${BDS_SERVER_NAME:-Throne of Whispers}"
+      LEVEL_NAME: "${BDS_LEVEL_NAME:-throne}"
+      GAMEMODE: "survival"
+      DIFFICULTY: "normal"
+      MAX_PLAYERS: "10"
+      # true: lets operators run /scriptevent throne:* and other commands (disables achievements).
+      ALLOW_CHEATS: "${BDS_ALLOW_CHEATS:-true}"
+      # Remote clients always authenticate with Xbox Live, so keep this on.
+      ONLINE_MODE: "true"
+      # Gamertags (comma separated, exact) come from BDS_ALLOW_LIST_USERS in .env.
+      ALLOW_LIST: "true"
+      ALLOW_LIST_USERS: "${BDS_ALLOW_LIST_USERS:?set BDS_ALLOW_LIST_USERS in .env}"
+      DEFAULT_PLAYER_PERMISSION_LEVEL: "member"
+      # Tuned for 100+ custom entities: only one village is ever near the players.
+      VIEW_DISTANCE: "10"
+      TICK_DISTANCE: "6"
+      # BDS 1.26.x only supports NetherNet. Set explicitly: server.properties persists in the volume,
+      # so merely removing the variable would keep a previous value.
+      TRANSPORT: "nethernet"
+      # NetherNet: 19132/tcp = HTTP signaling, then each client negotiates a UDP session. Behind Docker NAT the
+      # server must advertise the PUBLIC address (format: public_ip:public_port:local_port) or ICE fails ("Door").
+      SERVER_UDP_PORTS: "${BDS_PUBLIC_IP:-169.58.195.23}:19132:19132"
+      # Show Script API errors and console.warn() from the add-on in `docker logs`.
+      CONTENT_LOG_CONSOLE_OUTPUT_ENABLED: "true"
+      # Clients must download the resource pack (throne:vassal model/skins); without it vassals are invisible.
+      TEXTUREPACK_REQUIRED: "true"
+      TZ: "UTC"
+    ports:
+      - "19132:19132/udp"
+      - "19132:19132/tcp"
+    volumes:
+      - bds-data:/data
+      - ./config:/data/config:ro
+      # Built add-on (pnpm --filter @throne/addon build).
+      - ./packages/addon/dist/behavior_pack:/data/behavior_packs/throne_bp:ro
+      - ./packages/addon/dist/resource_pack:/data/resource_packs/throne_rp:ro
+    networks:
+      - throne-net
+    depends_on:
+      bds-init:
+        condition: service_completed_successfully
+      bridge:
+        condition: service_healthy
+    logging: *default-logging
+
+  bridge:
+    build:
+      context: .
+      dockerfile: packages/bridge/Dockerfile
+    container_name: throne-bridge
+    restart: unless-stopped
+    init: true
+    environment:
+      NODE_ENV: "production"
+      HOST: "0.0.0.0"
+      PORT: "3001"
+      DB_PATH: "/var/lib/throne/bridge.sqlite"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-https://exe.oniultrahost.lat}"
+      BRIDGE_ADDON_TOKEN: "${BRIDGE_ADDON_TOKEN:?set BRIDGE_ADDON_TOKEN in .env}"
+      GROQ_API_KEY: "${GROQ_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      GOOGLE_AI_API_KEY: "${GOOGLE_AI_API_KEY:-}"
+      # Optional model overrides (defaults live in packages/bridge/src/config.ts).
+      GROQ_MODEL: "${GROQ_MODEL:-qwen/qwen3.8-27b}"
+      OPENROUTER_MODEL: "${OPENROUTER_MODEL:-deepseek/deepseek-chat}"
+      GOOGLE_AI_MODEL: "${GOOGLE_AI_MODEL:-gemini-2.5-flash}"
+      # Neural voices (Edge read-aloud service). false = browser voices only.
+      TTS_ENABLED: "${TTS_ENABLED:-true}"
+      GROQ_STT_MODEL: "${GROQ_STT_MODEL:-whisper-large-v3-turbo}"
+      # Who may open the web client: "gamertag:token,gamertag:token" (see .env.example).
+      WEB_TOKENS: "${WEB_TOKENS:-}"
+      # true: one king is enough to conquer a village (and both may be present). false: BOTH kings must be near.
+      DEV_ALLOW_SOLO_SURRENDER: "${DEV_ALLOW_SOLO_SURRENDER:-true}"
+    ports:
+      - "127.0.0.1:${BRIDGE_HOST_PORT:-3101}:3001"
+    volumes:
+      - bridge-data:/var/lib/throne
+    networks:
+      - throne-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    logging: *default-logging
+
+networks:
+  throne-net:
+    name: throne-net
+
+volumes:
+  bds-data:
+  bridge-data:

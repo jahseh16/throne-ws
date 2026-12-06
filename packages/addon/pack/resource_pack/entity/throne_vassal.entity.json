@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "throne:vassal",
+      "materials": { "default": "entity_alphatest" },
+      "textures": {
+        "civilian": "textures/entity/throne_vassal_civilian",
+        "builder": "textures/entity/throne_vassal_builder",
+        "soldier": "textures/entity/throne_vassal_soldier",
+        "guard": "textures/entity/throne_vassal_guard"
+      },
+      "geometry": { "default": "geometry.throne_vassal" },
+      "animations": {
+        "look": "animation.throne_vassal.look",
+        "walk": "animation.throne_vassal.walk",
+        "kneel": "animation.throne_vassal.kneel"
+      },
+      "scripts": {
+        "animate": [
+          "look",
+          { "walk": "query.modified_move_speed > 0.01" },
+          { "kneel": "query.property('throne:state') == 'kneeling'" }
+        ]
+      },
+      "render_controllers": ["controller.render.throne_vassal"]
+    }
+  }
+}

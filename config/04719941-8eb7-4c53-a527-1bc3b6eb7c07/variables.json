@@ -1,0 +1,7 @@
+{
+  "bridgeUrl": "http://bridge:3001",
+  "serverId": "throne-main",
+  "pollIntervalMs": 250,
+  "maxBatchEvents": 128,
+  "maxObservations": 64
+}

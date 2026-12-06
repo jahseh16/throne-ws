@@ -1,0 +1,19 @@
+{
+  "name": "@throne/addon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bedrock behavior/resource pack + TypeScript Script API code (throne:vassal).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@minecraft/server": "2.11.0",
+    "@minecraft/server-admin": "1.0.0-beta.1.26.66-stable",
+    "@minecraft/server-net": "1.0.0-beta.1.26.66-stable",
+    "@throne/shared": "workspace:*",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0"
+  }
+}

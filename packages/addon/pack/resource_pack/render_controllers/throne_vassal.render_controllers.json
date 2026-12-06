@@ -1,0 +1,17 @@
+{
+  "format_version": "1.10.0",
+  "render_controllers": {
+    "controller.render.throne_vassal": {
+      "arrays": {
+        "textures": {
+          "Array.skins": ["Texture.civilian", "Texture.builder", "Texture.soldier", "Texture.guard"]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [{ "*": "Material.default" }],
+      "textures": [
+        "Array.skins[query.variant]"
+      ]
+    }
+  }
+}

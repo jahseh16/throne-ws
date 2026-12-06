@@ -1,0 +1,25 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Throne of Whispers BP",
+    "description": "Conquest & psychological horror (throne:vassal, villages, bridge link)",
+    "uuid": "d6c8c2c4-e777-43be-be74-e57147807b31",
+    "version": [0, 2, 4],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "04719941-8eb7-4c53-a527-1bc3b6eb7c07",
+      "version": [0, 2, 0],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    { "uuid": "a07fec36-58ff-448e-aee3-8532ce128fdf", "version": [0, 2, 4] },
+    { "module_name": "@minecraft/server", "version": "2.11.0" },
+    { "module_name": "@minecraft/server-net", "version": "1.0.0-beta" },
+    { "module_name": "@minecraft/server-admin", "version": "1.0.0-beta" }
+  ]
+}

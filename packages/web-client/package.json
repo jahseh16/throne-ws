@@ -1,0 +1,20 @@
+{
+  "name": "@throne/web-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser client: village chronicle, vassal list, spoken vassal lines (TTS), push-to-talk to a vassal.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@throne/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.0.0"
+  }
+}

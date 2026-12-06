@@ -1,0 +1,10 @@
+packages:
+  - "packages/*"
+
+# Dependency build scripts are blocked by default (pnpm >= 10). esbuild (via vitest) needs its postinstall.
+# `allowBuilds` is the pnpm 11 setting; `onlyBuiltDependencies` is kept for pnpm 10.
+allowBuilds:
+  esbuild: true
+  msedge-tts: false # only has a preinstall guard; nothing to build
+onlyBuiltDependencies:
+  - esbuild
